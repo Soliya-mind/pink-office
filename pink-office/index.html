@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pink Office Focus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: douce, girly, mais déterminée — un bureau de boss en rose.
+   IDEA: un petit poste de travail cosy qu'on garde ouvert à côté de son Notion.
+   PICTURE: une boss de dos, blazer framboise et chignon, devant son laptop au coucher du soleil.
+   COLOUR and TYPE: rose poudré dominant, framboise profonde, accent rose vif, touche dorée ; DM Serif Display + Outfit.
+   LAYOUT: une carte centrée (720px max) : scène en haut avec l'heure, panneau de contrôle dessous. */
+:root{color-scheme:light;--bg:#fbe3ec;--card:#fff6f9;--pink:#f7c6d9;--berry:#7a1f4b;--ink:#4a1430;--hot:#ff4f9a;--gold:#d4a24c;--soft:#f3b3cc;--muted:#9a5a78}
+:root[data-theme=dark]{--bg:#2a0f1f;--card:#3a1529;--ink:#ffe6f0;--muted:#e3a9c3;--soft:#5a2340}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2a0f1f;--card:#3a1529;--ink:#ffe6f0;--muted:#e3a9c3;--soft:#5a2340}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:grid;place-items:start center;padding:clamp(12px,3vw,32px) 12px}
+.wrap{width:100%;max-width:720px}
+.scene{position:relative;border-radius:22px 22px 0 0;overflow:hidden;aspect-ratio:16/9;background:#f7c6d9}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.clock{position:absolute;left:clamp(12px,3vw,22px);top:clamp(10px,2.5vw,18px);color:#fff;text-shadow:0 2px 12px rgba(122,31,75,.45)}
+.clock .t{font:clamp(34px,8vw,56px)/1 "DM Serif Display",serif}
+.clock .d{font-size:clamp(13px,2.2vw,15px);font-weight:500;letter-spacing:.01em;text-transform:capitalize}
+.panel{background:var(--card);border-radius:0 0 22px 22px;padding:clamp(16px,3vw,24px);box-shadow:0 18px 40px -24px rgba(122,31,75,.5)}
+.quote{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 16px}
+.quote p{margin:0;font:italic 19px/1.3 "DM Serif Display",serif;color:var(--ink);text-wrap:balance}
+.timer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ring{width:120px;height:120px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .tm{position:absolute;inset:0;display:grid;place-items:center;font:30px/1 "DM Serif Display",serif;font-variant-numeric:tabular-nums}
+.modes,.sounds,.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px Outfit,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--soft);background:transparent;color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s}
+button:hover{border-color:var(--hot)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:#fff}
+.go{background:var(--hot);border-color:var(--hot);color:#fff;min-width:120px}
+.icon{width:44px;padding:0;display:grid;place-items:center}
+.lbl{font-size:13px;color:var(--muted);margin:16px 0 6px}
+input[type=text]{width:100%;font:16px Outfit,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--soft);background:transparent;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--hot);height:44px}
+.vol{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin-top:14px}
+.toast{position:absolute;right:14px;bottom:14px;background:rgba(255,255,255,.92);color:#7a1f4b;font-weight:600;padding:10px 14px;border-radius:14px;opacity:0;transform:translateY(8px);transition:.4s}
+.toast.on{opacity:1;transform:none}
+.flame{transform-origin:530px 228px;animation:fl 1.6s ease-in-out infinite alternate}
+@keyframes fl{0%{transform:scale(1,1)}50%{transform:scale(.92,1.08)}100%{transform:scale(1.05,.95)}}
+.rain{opacity:0;transition:opacity 1s}.raining .rain{opacity:1}
+.rain line{animation:dr .9s linear infinite}
+@keyframes dr{from{transform:translateY(-30px)}to{transform:translateY(40px)}}
+@media(prefers-reduced-motion:reduce){.flame,.rain line{animation:none}}
+@media(max-width:520px){.timer{grid-template-columns:minmax(0,1fr);justify-items:center}.ring{width:140px;height:140px}.timer .ctl{width:100%}.modes{justify-content:center}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="scene" id="scene">
+    <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-label="Illustration : une femme en blazer framboise travaille sur son laptop dans un bureau rose au coucher du soleil">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9d3e2"/><stop offset="1" stop-color="#f2b4cb"/></linearGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb7a1"/><stop offset=".55" stop-color="#ff9fc0"/><stop offset="1" stop-color="#c97bb5"/></linearGradient>
+        <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1f6"/><stop offset="1" stop-color="#f3c9da"/></linearGradient>
+        <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#ffd1e4" stop-opacity="0"/></radialGradient>
+        <linearGradient id="blazer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a2a5f"/><stop offset="1" stop-color="#6a1a41"/></linearGradient>
+        <clipPath id="win"><rect x="398" y="34" width="190" height="150" rx="10"/></clipPath>
+      </defs>
+      <rect width="640" height="360" fill="url(#wall)"/>
+      <!-- fenêtre -->
+      <rect x="390" y="26" width="206" height="166" rx="14" fill="#fff4f8"/>
+      <g clip-path="url(#win)">
+        <rect x="398" y="34" width="190" height="150" fill="url(#sky)"/>
+        <circle cx="500" cy="150" r="34" fill="#ffe3b0" opacity=".9"/>
+        <path d="M398 160 Q450 140 500 158 T588 150 V184 H398Z" fill="#b8669f" opacity=".7"/>
+        <path d="M398 172 Q460 158 520 172 T588 168 V184 H398Z" fill="#8f4a85" opacity=".8"/>
+        <g class="rain" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7">
+          <line x1="415" y1="40" x2="411" y2="52"/><line x1="440" y1="70" x2="436" y2="82"/><line x1="468" y1="48" x2="464" y2="60"/><line x1="492" y1="90" x2="488" y2="102"/><line x1="520" y1="44" x2="516" y2="56"/><line x1="548" y1="78" x2="544" y2="90"/><line x1="572" y1="52" x2="568" y2="64"/><line x1="430" y1="118" x2="426" y2="130"/><line x1="535" y1="112" x2="531" y2="124"/><line x1="560" y1="130" x2="556" y2="142"/>
+        </g>
+      </g>
+      <rect x="490" y="34" width="6" height="150" fill="#fff4f8"/><rect x="398" y="106" width="190" height="6" fill="#fff4f8"/>
+      <!-- rideaux -->
+      <path d="M380 18 Q392 110 372 204 L392 204 Q404 110 398 18Z" fill="#fff" opacity=".85"/>
+      <path d="M606 18 Q596 110 616 204 L596 204 Q586 110 590 18Z" fill="#fff" opacity=".85"/>
+      <!-- étagère -->
+      <rect x="40" y="128" width="170" height="8" rx="3" fill="#fff4f8"/><rect x="40" y="136" width="170" height="4" fill="#d998b4"/>
+      <rect x="54" y="82" width="16" height="46" rx="2" fill="#7a1f4b"/><rect x="72" y="88" width="14" height="40" rx="2" fill="#ff8fbf"/><rect x="88" y="78" width="18" height="50" rx="2" fill="#fff"/><rect x="108" y="92" width="12" height="36" rx="2" fill="#d4a24c"/>
+      <path d="M130 120 l14 -26 l14 26z" fill="#fff" opacity=".9"/><rect x="128" y="120" width="32" height="8" rx="2" fill="#ff8fbf"/>
+      <path d="M176 128 q-4 -26 10 -34 q14 8 10 34z" fill="#ffd1e4"/><path d="M186 94 q-10 -20 -2 -34 M186 94 q8 -18 2 -32 M186 94 q14 -10 18 -24" stroke="#6fa38a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <!-- cadre néon -->
+      <rect x="236" y="54" width="120" height="70" rx="10" fill="#7a1f4b"/>
+      <text x="296" y="86" text-anchor="middle" font-family="DM Serif Display,serif" font-style="italic" font-size="19" fill="#ffb3d1">boss mode</text>
+      <text x="296" y="108" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11" fill="#ffd1e4" letter-spacing="1">on</text>
+      <!-- bureau -->
+      <rect x="0" y="236" width="640" height="124" fill="url(#desk)"/><rect x="0" y="236" width="640" height="5" fill="#fff"/>
+      <!-- laptop -->
+      <ellipse cx="300" cy="200" rx="120" ry="60" fill="url(#glow)" opacity=".6"/>
+      <path d="M222 156 h156 a8 8 0 0 1 8 8 v74 h-172 v-74 a8 8 0 0 1 8 -8z" fill="#e9dbe2"/>
+      <rect x="230" y="164" width="140" height="70" rx="4" fill="#fff5fa"/>
+      <rect x="242" y="176" width="70" height="7" rx="3" fill="#ff8fbf"/><rect x="242" y="190" width="110" height="5" rx="2" fill="#f3c9da"/><rect x="242" y="200" width="92" height="5" rx="2" fill="#f3c9da"/><rect x="242" y="214" width="40" height="12" rx="6" fill="#7a1f4b"/>
+      <path d="M200 238 h200 l-12 8 h-176z" fill="#d8c3cd"/>
+      <!-- planner -->
+      <rect x="64" y="252" width="104" height="66" rx="6" fill="#7a1f4b" transform="rotate(-6 116 285)"/>
+      <rect x="72" y="256" width="88" height="58" rx="4" fill="#fff" transform="rotate(-6 116 285)"/>
+      <g transform="rotate(-6 116 285)" stroke="#f3b3cc" stroke-width="3" stroke-linecap="round"><line x1="82" y1="272" x2="140" y2="272"/><line x1="82" y1="284" x2="148" y2="284"/><line x1="82" y1="296" x2="128" y2="296"/></g>
+      <path d="M150 262 l4 4 l8 -10" stroke="#ff4f9a" stroke-width="3" fill="none" transform="rotate(-6 116 285)"/>
+      <!-- bougie -->
+      <rect x="514" y="230" width="32" height="34" rx="6" fill="#fff" stroke="#f3b3cc" stroke-width="2"/>
+      <rect x="514" y="242" width="32" height="8" fill="#ffd1e4"/>
+      <line x1="530" y1="230" x2="530" y2="224" stroke="#6a1a41" stroke-width="2"/>
+      <ellipse cx="530" cy="236" rx="22" ry="16" fill="url(#glow)" opacity=".7"/>
+      <path class="flame" d="M530 206 q8 10 0 22 q-8 -12 0 -22z" fill="#ffb347"/>
+      <!-- latte glacé -->
+      <path d="M572 214 h36 l-5 62 h-26z" fill="#fff" opacity=".75" stroke="#f3b3cc" stroke-width="2"/>
+      <path d="M574 232 h32 l-3 44 h-26z" fill="#e8b9a5"/>
+      <path d="M575 248 h30 l-2 28 h-26z" fill="#c98f7b"/>
+      <rect x="580" y="236" width="9" height="9" rx="2" fill="#fff" opacity=".8"/><rect x="592" y="240" width="8" height="8" rx="2" fill="#fff" opacity=".7"/>
+      <path d="M596 214 l8 -26 h6" stroke="#ff4f9a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <!-- la boss, de dos -->
+      <path d="M190 360 Q196 288 254 270 L346 270 Q404 288 410 360Z" fill="url(#blazer)"/>
+      <path d="M300 270 L284 316 L300 306 L316 316 Z" fill="#5a1436" opacity=".6"/>
+      <rect x="284" y="244" width="32" height="30" rx="12" fill="#f0c0a8"/>
+      <ellipse cx="300" cy="222" rx="44" ry="48" fill="#4a2230"/>
+      <path d="M262 236 Q300 262 338 236 Q336 262 300 268 Q264 262 262 236Z" fill="#3d1c28"/>
+      <circle cx="300" cy="168" r="24" fill="#4a2230"/><circle cx="292" cy="162" r="8" fill="#5c2b3c"/>
+      <path d="M278 186 Q300 176 322 186" stroke="#ff8fbf" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="262" cy="238" r="4" fill="#d4a24c"/><circle cx="338" cy="238" r="4" fill="#d4a24c"/>
+    </svg>
+    <div class="clock" aria-live="off"><div class="t" id="time">--:--</div><div class="d" id="date"></div></div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <section class="panel">
+    <div class="quote">
+      <p id="quote">Je construis l'empire que j'ai imaginé.</p>
+      <button class="icon" id="nextQuote" aria-label="Nouvelle affirmation" title="Nouvelle affirmation">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.2 5.6L20 9.5l-4.5 3.9L17 19l-5-3-5 3 1.5-5.6L4 9.5l5.8-.9z"/></svg>
+      </button>
+    </div>
+
+    <div class="timer">
+      <div class="ring">
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="8"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--hot)" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+        <div class="tm" id="tm">25:00</div>
+      </div>
+      <div class="ctl">
+        <div class="modes" id="modes"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="go" id="go">Démarrer</button>
+          <button id="reset">Réinitialiser</button>
+        </div>
+      </div>
+    </div>
+
+    <label class="lbl" for="goal" style="display:block">Mon objectif pour cette session</label>
+    <input type="text" id="goal" placeholder="Ex. : écrire 3 hooks pour les Reels de la semaine" maxlength="120">
+
+    <div class="lbl">Ambiance sonore (tu peux en combiner plusieurs)</div>
+    <div class="sounds" id="sounds"></div>
+    <div class="vol" style="margin-top:6px">
+      <span class="lbl" style="margin:0">Volume</span>
+      <input type="range" id="vol" min="0" max="100" value="55" aria-label="Volume">
+      <span id="volv" style="font-size:13px;color:var(--muted);width:3ch;text-align:right">55</span>
+    </div>
+
+    <div class="foot"><span id="count">0 session terminée aujourd'hui</span><span>Sons générés en direct dans ton navigateur</span></div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('pof_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pof_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* Horloge */
+const tick=()=>{const n=new Date();$('time').textContent=n.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});$('date').textContent=n.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
+tick();setInterval(tick,1000);
+
+/* Affirmations */
+const quotes=["Je construis l'empire que j'ai imaginé.","Une tâche à la fois, et je les termine toutes.","Mon calme est mon super-pouvoir.","Les petites actions d'aujourd'hui font la marque de demain.","Je ne compare pas mon chapitre 1 au chapitre 20 des autres.","Elle y croyait, alors elle l'a fait.","Douce avec moi, exigeante avec mes objectifs.","Je teste, j'apprends, j'avance.","Mon futur moi me remercie pour ce focus.","Rose dehors, déterminée dedans."];
+let qi=Math.floor(Math.random()*quotes.length);
+const showQ=()=>{$('quote').textContent=quotes[qi]};showQ();
+$('nextQuote').onclick=()=>{qi=(qi+1)%quotes.length;showQ()};
+
+/* Objectif */
+$('goal').value=store.get('goal','');
+$('goal').oninput=e=>store.set('goal',e.target.value);
+
+/* Compteur de sessions */
+const today=new Date().toDateString();
+let count=store.get('day','')===today?store.get('count',0):0;
+const showCount=()=>{$('count').textContent=count+(count>1?' sessions terminées':' session terminée')+" aujourd'hui"};showCount();
+
+/* Audio */
+let ctx=null,master=null;
+const ensure=()=>{if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=$('vol').value/100*.8;master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume();return ctx};
+const noiseBuf=(type)=>{const len=ctx.sampleRate*3,b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;if(type==='brown'){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w}return b};
+const loopNoise=(type,filters,gain)=>{const s=ctx.createBufferSource();s.buffer=noiseBuf(type);s.loop=true;let node=s;filters.forEach(([t,f,q])=>{const bq=ctx.createBiquadFilter();bq.type=t;bq.frequency.value=f;if(q)bq.Q.value=q;node.connect(bq);node=bq});const g=ctx.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(gain,ctx.currentTime+1.2);node.connect(g);g.connect(master);s.start();return{stop(){g.gain.linearRampToValueAtTime(0,ctx.currentTime+.6);setTimeout(()=>s.stop(),700)},g}};
+
+const chords=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]];
+const hz=m=>440*2**((m-69)/12);
+const sounds={
+  lofi:{name:'Lofi chill',start(){const out=ctx.createGain();out.gain.value=.0;out.gain.linearRampToValueAtTime(.5,ctx.currentTime+1);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;out.connect(lp);lp.connect(master);
+      const crackle=loopNoise('white',[['highpass',3000]],.012);let step=0,next=ctx.currentTime+.1,timer;
+      const sched=()=>{while(next<ctx.currentTime+1){const ch=chords[step%4],dur=2.4;ch.forEach((m,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i?'triangle':'sine';o.frequency.value=hz(m);o.detune.value=(Math.random()-.5)*10;g.gain.setValueAtTime(0,next+i*.05);g.gain.linearRampToValueAtTime(.09,next+i*.05+.08);g.gain.exponentialRampToValueAtTime(.001,next+dur);o.connect(g);g.connect(out);o.start(next);o.stop(next+dur+.1)});
+          const b=ctx.createOscillator(),bg=ctx.createGain();b.type='sine';b.frequency.value=hz(ch[0]-12);bg.gain.setValueAtTime(.18,next);bg.gain.exponentialRampToValueAtTime(.001,next+1.1);b.connect(bg);bg.connect(out);b.start(next);b.stop(next+1.2);
+          const mel=ch[1+Math.floor(Math.random()*3)]+12,o2=ctx.createOscillator(),g2=ctx.createGain(),t2=next+1.2;o2.type='sine';o2.frequency.value=hz(mel);g2.gain.setValueAtTime(0,t2);g2.gain.linearRampToValueAtTime(.05,t2+.03);g2.gain.exponentialRampToValueAtTime(.001,t2+.9);o2.connect(g2);g2.connect(out);o2.start(t2);o2.stop(t2+1);
+          next+=dur;step++}timer=setTimeout(sched,300)};sched();
+      return{stop(){clearTimeout(timer);out.gain.linearRampToValueAtTime(0,ctx.currentTime+.6);crackle.stop()}}}},
+  rain:{name:'Pluie',start(){const a=loopNoise('white',[['highpass',500],['lowpass',5000]],.22),b=loopNoise('brown',[['lowpass',900]],.25);$('scene').classList.add('raining');return{stop(){a.stop();b.stop();$('scene').classList.remove('raining')}}}},
+  fire:{name:'Cheminée',start(){const base=loopNoise('brown',[['lowpass',450]],.35);let t;const pop=()=>{const s=ctx.createBufferSource();s.buffer=noiseBuf('white');const hp=ctx.createBiquadFilter();hp.type='bandpass';hp.frequency.value=1500+Math.random()*2500;const g=ctx.createGain(),n=ctx.currentTime;g.gain.setValueAtTime(.25*Math.random()+.05,n);g.gain.exponentialRampToValueAtTime(.001,n+.04+Math.random()*.05);s.connect(hp);hp.connect(g);g.connect(master);s.start(n);s.stop(n+.12);t=setTimeout(pop,60+Math.random()*450)};pop();return{stop(){clearTimeout(t);base.stop()}}}},
+  brown:{name:'Bruit brun',start(){const a=loopNoise('brown',[['lowpass',600]],.45);return{stop(){a.stop()}}}}
+};
+const playing={};
+$('sounds').innerHTML=Object.entries(sounds).map(([k,s])=>`<button data-s="${k}" aria-pressed="false">${s.name}</button>`).join('');
+$('sounds').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;try{ensure()}catch(err){toast('Le son n\'est pas disponible ici');return}
+  if(playing[k]){playing[k].stop();delete playing[k];b.setAttribute('aria-pressed','false')}else{playing[k]=sounds[k].start();b.setAttribute('aria-pressed','true')}};
+$('vol').oninput=e=>{$('volv').textContent=e.target.value;if(master)master.gain.linearRampToValueAtTime(e.target.value/100*.8,ctx.currentTime+.1)};
+
+const chime=()=>{try{ensure();[76,79,83,88].forEach((m,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.18;o.type='sine';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(g);g.connect(master);o.start(t);o.stop(t+1.3)})}catch(e){}};
+
+/* Toast */
+let tt;const toast=msg=>{const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),4000)};
+
+/* Minuteur */
+const modes=[{k:'focus',n:'Focus 25',m:25},{k:'deep',n:'Deep work 50',m:50},{k:'short',n:'Pause 5',m:5},{k:'long',n:'Pause 15',m:15}];
+let mode=modes[0],total=mode.m*60,left=total,running=false,endAt=0,iv;
+$('modes').innerHTML=modes.map(m=>`<button data-m="${m.k}" aria-pressed="${m.k===mode.k}">${m.n}</button>`).join('');
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const render=()=>{$('tm').textContent=fmt(left);$('arc').style.strokeDashoffset=326.7*(1-left/total);document.title=running?fmt(left)+' · '+mode.n:'Pink Office Focus';$('go').textContent=running?'Pause':(left<total?'Reprendre':'Démarrer')};
+const stop=()=>{running=false;clearInterval(iv);render()};
+const done=()=>{stop();chime();if(mode.k==='focus'||mode.k==='deep'){count++;store.set('count',count);store.set('day',today);showCount();toast('Session terminée, bravo boss ! Prends ta pause.')}else toast('Pause finie, on y retourne !');left=total;render()};
+$('go').onclick=()=>{if(running){left=Math.max(0,Math.round((endAt-Date.now())/1000));stop();return}try{ensure()}catch(e){}running=true;endAt=Date.now()+left*1000;iv=setInterval(()=>{left=Math.max(0,Math.round((endAt-Date.now())/1000));render();if(left<=0)done()},250);render()};
+$('reset').onclick=()=>{stop();left=total;render()};
+$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=modes.find(m=>m.k===b.dataset.m);document.querySelectorAll('#modes button').forEach(x=>x.setAttribute('aria-pressed',x===b));stop();total=left=mode.m*60;render()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!['INPUT','BUTTON'].includes(document.activeElement.tagName)){e.preventDefault();$('go').click()}});
+render();
+}
+</script>
+</body>
+</html>
